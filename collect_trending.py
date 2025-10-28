@@ -3,6 +3,8 @@ import re
 import requests
 import argparse
 import json
+import os
+
 
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36"
@@ -23,7 +25,6 @@ def getTrendingArticleLinks():
     trending = soup.find("section", class_=re.compile("list-widget-trending"))
     # trending = soup.find("html")
 
-    print(trending)
     if not trending:
         return []
     
@@ -82,9 +83,16 @@ def getContent(links, output_file=None):
     else:
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(json_output)
+        print(f"Output successfully saved to {output_file}")
 
+def main():
+    args = parse_args()
+    curr_dir = os.path.dirname(os.path.abspath(__file__))
+    output_path = os.path.join(curr_dir, args.output) if args.output else None
+
+    links = getTrendingArticleLinks()    
+    getContent(links, output_path)
 
 if __name__ == "__main__":
-    links = getTrendingArticleLinks()
-    getContent(links)
+    main()
 
